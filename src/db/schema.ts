@@ -20,7 +20,7 @@ export const companyProfileTable = pgTable("companyprofile", {
 
 export const servicesTable = pgTable("services", {
   id: serial("id").primaryKey(),
-  sortOrder: integer("sortorder").notNull(),
+  sortOrder: integer("sortorder").notNull().unique(),
   title: text("title").notNull(),
   categoryTag: text("categorytag").notNull(),
   summary: text("summary").notNull(),
@@ -31,7 +31,7 @@ export const servicesTable = pgTable("services", {
 
 export const advantagesTable = pgTable("advantages", {
   id: serial("id").primaryKey(),
-  sortOrder: integer("sortorder").notNull(),
+  sortOrder: integer("sortorder").notNull().unique(),
   title: text("title").notNull(),
   description: text("description").notNull(),
   metricLabel: text("metriclabel").notNull(),

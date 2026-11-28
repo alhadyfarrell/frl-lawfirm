@@ -156,7 +156,9 @@ const DEFAULT_ADVANTAGES = [
   },
 ];
 
-export async function ensureDatabaseSeeded() {
+let seedPromise: Promise<void> | null = null;
+
+async function runSeed() {
   const existingProfiles = await db
     .select()
     .from(companyProfileTable)
@@ -174,7 +176,10 @@ export async function ensureDatabaseSeeded() {
     .limit(1);
 
   if (existingServices.length === 0) {
-    await db.insert(servicesTable).values(DEFAULT_SERVICES);
+    await db
+      .insert(servicesTable)
+      .values(DEFAULT_SERVICES)
+      .onConflictDoNothing({ target: servicesTable.sortOrder });
   }
 
   const existingAdvantages = await db
@@ -184,8 +189,21 @@ export async function ensureDatabaseSeeded() {
     .limit(1);
 
   if (existingAdvantages.length === 0) {
-    await db.insert(advantagesTable).values(DEFAULT_ADVANTAGES);
+    await db
+      .insert(advantagesTable)
+      .values(DEFAULT_ADVANTAGES)
+      .onConflictDoNothing({ target: advantagesTable.sortOrder });
   }
+}
+
+export async function ensureDatabaseSeeded() {
+  if (!seedPromise) {
+    seedPromise = runSeed().catch((err) => {
+      seedPromise = null;
+      throw err;
+    });
+  }
+  await seedPromise;
 }
 
 export async function getSiteData() {
